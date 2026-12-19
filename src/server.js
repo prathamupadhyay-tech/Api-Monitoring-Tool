@@ -8,6 +8,8 @@ import postgres from "./shared/config/postgres.js";
 import rabbitmq from "./shared/config/rabbitmq.js";
 import errorHandler from "./shared/middlewares/errorHandler.js";
 import ResponseFormatter from "./shared/utils/responseFormatter.js";
+import authRouter from "./services/auth/routes/authRouter.js"
+import cookieParser from "cookie-parser";
 
 /**
  * Initialize Express app
@@ -22,6 +24,8 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
+// Parse incoming cookies
+app.use(cookieParser());
 
 app.use((req,res , next)=>{
     logger.info(`${req.method} ${req.path}`,{
@@ -61,7 +65,7 @@ app.get("/" , (req,res)=>{
     )
 })
 
-
+app.use("/api/auth", authRouter);
 /**
  * 404 handler
  */

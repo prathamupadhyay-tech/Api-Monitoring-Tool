@@ -2,7 +2,7 @@ import logger from "../config/logger.js";
 import ResponseFormatter from "../utils/responseFormatter.js";
 
 const errorHandler = (err,req,res,next)=>{
-    let statusCode = req.statusCode || 500;
+    let statusCode = err.statusCode || 500;
     let message = err.message || "Internal server error";
     let errors = err.errors || null;
 
@@ -14,7 +14,7 @@ const errorHandler = (err,req,res,next)=>{
         method: req.method,
     })
 
-    if(err.name === "validationError"){
+    if(err.name === "ValidationError"){
         statusCode = 400;
         message = "Validation Error";
         errors = Object.values(err.errors).map((e)=> e.message);

@@ -1,5 +1,5 @@
-import { error } from "winston";
-
+import pkg  from "winston";
+const {error} = pkg;
 class SecurityUtils{
 
     static PASSWORD_REQUIREMENTS ={
@@ -22,7 +22,7 @@ class SecurityUtils{
 
         if(!password){
             return{
-                succes: false,
+                success: false,
                 errors: ['password is required']
             }
         }

@@ -1,7 +1,7 @@
 import mongoose, { mongo }  from "mongoose";
 import { validate } from "uuid";
-import SecurityUtils from "../utils/SecurityUtils";
-
+import SecurityUtils from "../utils/SecurityUtils.js";
+import bcrypt from "bcryptjs";
 const userSchema = new mongoose.Schema({
     username:{
         type: String,
@@ -55,7 +55,7 @@ const userSchema = new mongoose.Schema({
         enum: ['super_admin' , 'client_admin' , 'client_viewer'],
         default: 'client_viewer'
     },
-    cliendId: {
+    clientId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Client",
         required: function(){
@@ -89,18 +89,17 @@ const userSchema = new mongoose.Schema({
     collection: "users"
 })
 
-userSchema.pre('save',async function (next) {
-    if(!this.isModified('password')){
-        return next();
+userSchema.pre('save',async function () {
+
+   
+    console.log("User schema Pre called");
+
+    if (!this.isModified('password')) {
+        return;
     }
 
-    try {
-        const salt = await bcrypt.genSalt(10);
-        this.password = await bcrypt.hash(this.password , salt);
-        next();
-    } catch (error) {
-        next(error);
-    }
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
 });
 
 userSchema.index({clientId: 1 , isActive:1});
