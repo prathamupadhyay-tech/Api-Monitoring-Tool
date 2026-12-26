@@ -1,6 +1,6 @@
 import mongoose, { mongo }  from "mongoose";
 import { validate } from "uuid";
-import SecurityUtils from "../utils/SecurityUtils";
+import SecurityUtils from "../utils/SecurityUtils.js";
 
 const apiHitSchema = new mongoose.Schema({
     eventId:{

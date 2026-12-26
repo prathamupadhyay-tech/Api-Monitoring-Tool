@@ -1,6 +1,6 @@
 import mongoose, { mongo }  from "mongoose";
 import { validate } from "uuid";
-import SecurityUtils from "../utils/SecurityUtils";
+import SecurityUtils from "../utils/SecurityUtils.js";
 
 const apiKeySchema = new mongoose.Schema({
     keyId:{
@@ -63,10 +63,12 @@ const apiKeySchema = new mongoose.Schema({
         }
     },
     security:{
-        allowedIPs:[{
-            validate:{
-                validator:function(v){
-                    return /^(\d{1,3}\.){3}\d{1,3}{\/\d{1,2})?$/.test(v) || v==='0.0.0.0/0';
+        allowedIPs: [{
+            type: String,
+            validate: {
+                validator: function(v) {
+                    return /^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/.test(v)
+                        || v === '0.0.0.0/0';
                 },
                 message: 'Invalid IP address format'
             }
@@ -91,11 +93,11 @@ const apiKeySchema = new mongoose.Schema({
     },
     expiresAt: {
         type: Date,
-        Default:()=>{
+        default:()=>{
             const days=parseInt(process.env.API_KEY_EXPIRY_DAYS || '365');
             return new Date(Date.now() + days*24*60*60*1000);
         },
-        index:true,
+      
     },
     metadata:{
         createdBy:{
@@ -123,7 +125,13 @@ const apiKeySchema = new mongoose.Schema({
 
 apiKeySchema.index({clientId: 1 ,isActive: 1 });
 apiKeySchema.index({keyValue: 1 ,isActive: 1 });
-apiKeySchema.index({environment: 1 ,isActive: 1 });
+apiKeySchema.index({environment: 1 ,clientId: 1 });
 apiKeySchema.index({expiresAt: 1 },{expireAfterSeconds: 0 });
+
+apiKeySchema.methods.isExpired = function () {
+    if (!this.expiresAt) return false;
+    return new Date(this.expiresAt) < new Date();
+};
+
 const ApiKey = mongoose.model("ApiKey" , apiKeySchema);
 export default ApiKey;

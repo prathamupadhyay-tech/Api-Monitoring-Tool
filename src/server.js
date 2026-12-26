@@ -9,6 +9,7 @@ import rabbitmq from "./shared/config/rabbitmq.js";
 import errorHandler from "./shared/middlewares/errorHandler.js";
 import ResponseFormatter from "./shared/utils/responseFormatter.js";
 import authRouter from "./services/auth/routes/authRouter.js"
+import clientRouter from "./services/client/routes/clientRouter.js";
 import cookieParser from "cookie-parser";
 
 /**
@@ -66,6 +67,7 @@ app.get("/" , (req,res)=>{
 })
 
 app.use("/api/auth", authRouter);
+app.use("/api" , clientRouter);
 /**
  * 404 handler
  */

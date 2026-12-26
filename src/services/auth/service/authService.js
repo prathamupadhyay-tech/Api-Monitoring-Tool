@@ -3,6 +3,7 @@ import AppError from "../../../shared/utils/AppError.js";
 import logger from "../../../shared/config/logger.js";
 import config from "../../../shared/config/index.js";
 import bcrypt from "bcryptjs";
+import { APPLICATION_ROLES } from "../../../shared/constants/roles.js";
 export class AuthService{
     constructor(userRepository){
         if(!userRepository){
@@ -121,6 +122,21 @@ export class AuthService{
             return this.formateUserForResponse(user);
         } catch (error) {
             logger.error("Get profile failed" , error);
+            throw error
+        }
+    }
+
+    async checkSuperAdminPermissions(userId){
+        try {
+            const user = await this.userRepository.findById(userId);
+
+            if(!user){
+                throw new AppError("User not found" , 404);
+            }
+
+            return user.role === APPLICATION_ROLES.SUPER_ADMIN;
+        } catch (error) {
+            logger.error("Error checking super admin profile " , error);
             throw error
         }
     }

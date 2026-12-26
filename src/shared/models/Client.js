@@ -1,6 +1,6 @@
 import mongoose, { mongo }  from "mongoose";
 import { validate } from "uuid";
-import SecurityUtils from "../utils/SecurityUtils";
+import SecurityUtils from "../utils/SecurityUtils.js";
 
 const clientSchema = new mongoose.Schema({
     name:{
@@ -40,6 +40,10 @@ const clientSchema = new mongoose.Schema({
         ref:'User',
         required:true,
     },
+    isActive:{
+        type:Boolean,
+        default:true,
+    },
     settings:{
         dataRetentionDays:{
             type:Number,
@@ -64,7 +68,7 @@ const clientSchema = new mongoose.Schema({
 })
 
 
-userSchema.index({isActive: 1 });
+clientSchema.index({isActive: 1 });
 
 const Client = mongoose.model("Client" , clientSchema);
 export default Client;
